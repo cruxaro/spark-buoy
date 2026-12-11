@@ -2,6 +2,10 @@
 
 Spark Buoy is a two-player tug duel. Latch the charged buoy, pass it ahead or steal it with a pulse, and slip it into your lit berth. The tide changes both berths every five seconds. The first player to score five times wins. If the 75-second bell rings first, the higher score wins.
 
+![Spark Buoy during a real two-browser match, with tug positions, lit berths and matching rollback checkpoint hashes](docs/screenshots/desktop.png)
+
+[See the 390-pixel local arena and its touch controls](docs/screenshots/narrow.png).
+
 ## Play
 
 Use Node.js 24 or newer. The game has no runtime npm dependencies.
@@ -32,7 +36,7 @@ Select a room condition before starting the network duel.
 - **Chop** adds per-frame delay and deterministic jitter.
 - **Squall** adds delay, jitter, and simulated dropped deliveries. Each input is eventually retried.
 
-The optional **Rollback inspector** shows predicted frames, confirmed frames, rollbacks, replayed frames, simulated losses, and matching confirmed hashes. If peers report different states at the same checkpoint, the inspector shows the first divergent field with both values. The game uses the same deterministic simulation for local and network matches.
+The optional **Rollback inspector** shows the simulated and confirmed frame counts, rollbacks, replayed frames, simulated losses, and matching confirmed hashes. If peers report different states at the same checkpoint, the inspector shows the first divergent field with both values. The game uses the same deterministic simulation for local and network matches.
 
 ## Verify
 
