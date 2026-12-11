@@ -29,6 +29,11 @@ test('tugs latch, pass, steal and score into their changing active berth', () =>
   assert.deepEqual(score.score, [1, 0]);
   assert.ok(score.restart > 0);
 
+  held.tugs[0].x = (berthX(0) + 29) * SCALE;
+  held.tugs[0].dx = -1;
+  assert.deepEqual(step(held, [0, 0]).score, [0, 0], 'a tug can cross the exit while its buoy trails outside');
+  held.tugs[0].x = berthX(0) * SCALE;
+
   held.frame = 6 * HZ;
   assert.notEqual(berthY(held.frame, 0), berthY(1, 0));
   assert.deepEqual(step(held, [0, 0]).score, [0, 0]);

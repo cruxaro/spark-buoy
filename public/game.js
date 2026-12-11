@@ -155,9 +155,8 @@ function maybeScore(state) {
   const buoy = state.buoy;
   const seat = buoy.owner >= 0 ? buoy.owner : buoy.thrown;
   if (seat < 0) return;
-  const point = buoy.owner >= 0 ? state.tugs[seat] : buoy;
-  const nearX = Math.abs(point.x - U(berthX(seat))) <= U(34);
-  const nearY = Math.abs(point.y - U(berthY(state.frame, seat))) <= U(51);
+  const nearX = Math.abs(buoy.x - U(berthX(seat))) <= U(34);
+  const nearY = Math.abs(buoy.y - U(berthY(state.frame, seat))) <= U(51);
   if (!nearX || !nearY) return;
   state.score[seat]++;
   state.scoringSeat = seat;

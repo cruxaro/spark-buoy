@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+async function steerInBursts(page, key) {
+  await page.locator('#arena').focus();
+  for (let burst = 0; burst < 4; burst++) {
+    let next = Number(await page.locator('#diag-frame').textContent()) + 7;
+    await page.keyboard.down(key);
+    await expect.poll(async () => Number(await page.locator('#diag-frame').textContent())).toBeGreaterThanOrEqual(next);
+    next = Number(await page.locator('#diag-frame').textContent()) + 5;
+    await page.keyboard.up(key);
+    await expect.poll(async () => Number(await page.locator('#diag-frame').textContent())).toBeGreaterThanOrEqual(next);
+  }
+}
+
 test('plays a local tug duel with touch controls at narrow widths', async ({ page }, info) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start local match' }).click();
@@ -39,14 +51,10 @@ test('two browsers exchange inputs and reconcile confirmed matching state under 
     await expect(guest.locator('#connection')).toHaveText('Teal is connected.');
     await page.getByText('Rollback inspector', { exact: true }).click();
     await guest.getByText('Rollback inspector', { exact: true }).click();
-    await page.locator('#arena').focus();
-    await page.keyboard.down('d');
+    await steerInBursts(page, 'd');
     await expect.poll(async () => Number(await guest.locator('#diag-rollbacks').textContent())).toBeGreaterThan(0);
-    await page.keyboard.up('d');
-    await guest.locator('#arena').focus();
-    await guest.keyboard.down('ArrowLeft');
+    await steerInBursts(guest, 'ArrowLeft');
     await expect.poll(async () => Number(await page.locator('#diag-rollbacks').textContent())).toBeGreaterThan(0);
-    await guest.keyboard.up('ArrowLeft');
     await expect.poll(async () => Number(await page.locator('#diag-loss').textContent())).toBeGreaterThan(0);
     for (const browserPeer of [page, guest]) {
       await expect.poll(async () => Number(await browserPeer.locator('#diag-confirmed').textContent())).toBeGreaterThan(30);

@@ -8,6 +8,7 @@ const canvas = $('arena');
 const context = canvas.getContext('2d', { alpha: false });
 const tickMs = 1000 / HZ;
 const tugNames = ['Amber', 'Teal'];
+const loopback = location.hostname === '127.0.0.1';
 const keyBindings = [
   new Map([['KeyA', MODE.LEFT], ['KeyD', MODE.RIGHT], ['KeyW', MODE.UP], ['KeyS', MODE.DOWN], ['KeyF', MODE.PULSE]]),
   new Map([['ArrowLeft', MODE.LEFT], ['ArrowRight', MODE.RIGHT], ['ArrowUp', MODE.UP], ['ArrowDown', MODE.DOWN], ['Slash', MODE.PULSE]]),
@@ -41,7 +42,7 @@ function modeTabs() {
   $('play-net').disabled = networkTask;
   $('round-action').disabled = networkTask;
   $('leave-room').disabled = networkTask;
-  content('match-mode', mode === 'network' ? network ? tugNames[network.info.seat] + ' tug · ' + PROFILES[network.info.profile].name : 'Loopback network duel' :
+  content('match-mode', mode === 'network' ? network ? tugNames[network.info.seat] + ' tug · ' + PROFILES[network.info.profile].name : loopback ? 'Loopback network duel' : 'Private LAN duel' :
     mode === 'local' ? 'Local duel · shared controls' : 'Two tugs, one buoy');
 }
 
@@ -162,7 +163,7 @@ function showNetwork() {
   resetInput();
   if (!network) {
     cover('Open a room to challenge a second browser.', null);
-    connection('Both browsers connect to this machine.');
+    connection(loopback ? 'Both browsers connect to this machine.' : 'Join from a second device on this trusted LAN.');
     content('round-status', 'Create a room or enter an invite code.');
   }
   modeTabs();

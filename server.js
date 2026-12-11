@@ -1,10 +1,16 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { networkInterfaces } from 'node:os';
+import { bindAddress } from './lib/bind.js';
 import { createRegistry, RoomError } from './lib/rooms.js';
 
 const port = Number(process.env.SPARK_BUOY_PORT ?? '8080');
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('SPARK_BUOY_PORT must be an integer from 1024 to 65535.');
-const hostname = '127.0.0.1:' + port;
+const address = bindAddress(process.env.SPARK_BUOY_LAN_ADDRESS);
+if (address !== '127.0.0.1' && !Object.values(networkInterfaces()).flat().some(entry => entry?.family === 'IPv4' && entry.address === address)) {
+  throw new Error('SPARK_BUOY_LAN_ADDRESS must be assigned to a local IPv4 interface.');
+}
+const hostname = address + ':' + port;
 const origin = 'http://' + hostname;
 const registry = createRegistry();
 const types = new Map([
@@ -54,7 +60,7 @@ async function route(request, response) {
   }
   if (request.method !== 'POST') return reply(response, 405, { error: 'Unsupported request method.' });
   if (request.headers.origin !== origin || request.headers['x-spark-client'] !== 'local') {
-    return reply(response, 403, { error: 'Room actions require the same-origin local game.' });
+    return reply(response, 403, { error: 'Room actions require the exact game origin.' });
   }
   if (path === '/api/rooms') {
     return reply(response, 201, registry.create((await body(request))?.profile));
@@ -79,4 +85,4 @@ const server = createServer({ requestTimeout: 5000, headersTimeout: 5000, keepAl
   });
 });
 server.maxConnections = 48;
-server.listen(port, '127.0.0.1', () => console.log('Spark Buoy: ' + origin));
+server.listen(port, address, () => console.log('Spark Buoy: ' + origin));

@@ -15,6 +15,13 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm audit --audit-level=high
+      - name: Verify two concurrent clients on an isolated private IPv4 bind
+        run: |
+          sudo ip netns add spark-buoy-ci
+          trap 'sudo ip netns del spark-buoy-ci' EXIT
+          sudo ip -n spark-buoy-ci link set lo up
+          sudo ip -n spark-buoy-ci addr add 10.77.18.2/32 dev lo
+          sudo ip netns exec spark-buoy-ci sudo -u "$(id -un)" "$(command -v node)" --test test/lan-protocol.js
       - name: Use runner Chrome when available
         run: |
           if ! command -v google-chrome; then npx playwright install chrome; fi
