@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spark Buoy</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="identity" href="/"><span aria-hidden="true" class="mark"></span>Spark Buoy</a>
+    <nav aria-label="Match mode">
+      <button id="play-local" type="button">Local match</button>
+      <button id="play-net" class="primary" type="button">Network duel</button>
+    </nav>
+  </header>
+  <main>
+    <section class="match" aria-labelledby="arena-heading">
+      <div class="arena-header">
+        <div><h1 id="arena-heading">Berth arena</h1><p id="match-mode">Two tugs, one buoy</p></div>
+        <div class="scoreboard" aria-label="Score and time">
+          <div class="score amber"><span>Amber</span><strong id="amber-score">0</strong></div>
+          <div class="clock"><span>Time left</span><strong id="timer">1:15</strong></div>
+          <div class="score teal"><span>Teal</span><strong id="teal-score">0</strong></div>
+        </div>
+      </div>
+      <div class="arena">
+        <canvas id="arena" width="960" height="540" tabindex="0" aria-label="Spark Buoy playing field"></canvas>
+        <div id="cover" class="cover">
+          <div><p id="round-message">Tow the spark. Race the tide.</p><button id="round-action" class="primary" type="button">Start local match</button></div>
+        </div>
+      </div>
+      <div class="arena-footer">
+        <span id="round-status">First to five berths or highest score at the bell.</span>
+        <span id="tide-clock">Berths switch every 5s</span>
+      </div>
+      <div id="touch-control" class="touch-control" hidden></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="briefing-heading">
+        <h2 id="briefing-heading">Dock rules</h2>
+        <ol class="rules">
+          <li>Move onto the spark buoy to latch it.</li>
+          <li>Carry or pass it into your lit berth before the charge runs out.</li>
+          <li>Pulse to pass the buoy, knock it loose from a rival, or redirect it in open water.</li>
+        </ol>
+        <div class="controls" id="control-map">
+          <div><span class="amber">Amber</span><span><kbd>W A S D</kbd> <kbd>F</kbd></span></div>
+          <div><span class="teal">Teal</span><span><kbd>↑ ← ↓ →</kbd> <kbd>/</kbd></span></div>
+        </div>
+      </section>
+
+      <section id="network-panel" class="panel" aria-labelledby="network-heading" hidden>
+        <h2 id="network-heading">Network room</h2>
+        <div id="room-form">
+          <form id="create-form">
+            <label for="profile">Network conditions</label>
+            <select id="profile">
+              <option value="clear">Clear water · direct</option>
+              <option value="chop">Chop · delay and jitter</option>
+              <option value="squall">Squall · delay, jitter and loss</option>
+            </select>
+            <button type="submit" class="primary" id="create-room">Create room</button>
+          </form>
+          <form id="join-form">
+            <label for="room-code">Room code</label>
+            <input id="room-code" maxlength="6" minlength="6" required autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button type="submit" id="join-room">Join room</button>
+          </form>
+        </div>
+        <div id="live-room" hidden>
+          <p id="room-identity"></p>
+          <a id="invite" href="/" target="_blank" rel="noopener">Open invite in a second window</a>
+          <button id="leave-room" type="button">Leave room</button>
+        </div>
+        <p id="connection" role="status" class="connection"></p>
+      </section>
+      <details id="diagnostics" class="panel" hidden>
+        <summary>Rollback inspector</summary>
+        <p class="minor">Compare the same confirmed frame across both tugs.</p>
+        <dl class="telemetry">
+          <div><dt>Simulated frame</dt><dd id="diag-frame">0</dd></div>
+          <div><dt>Confirmed frames</dt><dd id="diag-confirmed">0</dd></div>
+          <div><dt>Rollbacks</dt><dd id="diag-rollbacks">0</dd></div>
+          <div><dt>Frames replayed</dt><dd id="diag-replayed">0</dd></div>
+          <div><dt>Largest rewind</dt><dd id="diag-largest">0</dd></div>
+          <div><dt>Dropped deliveries</dt><dd id="diag-loss">0</dd></div>
+        </dl>
+        <div class="checkpoint">
+          <strong id="sync-state">Waiting for peer checkpoint</strong>
+          <dl class="telemetry">
+            <div><dt>Local hash</dt><dd id="local-hash">—</dd></div>
+            <div><dt>Peer hash</dt><dd id="peer-hash">—</dd></div>
+          </dl>
+          <p id="difference" class="difference" hidden></p>
+        </div>
+      </details>
+    </aside>
+  </main>
+</body>
+</html>
