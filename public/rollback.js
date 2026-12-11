@@ -54,14 +54,20 @@ export class RollbackSession {
   }
 
   receive(pairs) {
-    let wrong = this.state.frame;
-    for (const [index, bits] of pairs) {
+    if (!Array.isArray(pairs)) throw new Error('Invalid remote input batch.');
+    const incoming = new Map();
+    for (const pair of pairs) {
+      if (!Array.isArray(pair) || pair.length !== 2) throw new Error('Invalid remote input.');
+      const [index, bits] = pair;
       if (!Number.isInteger(index) || index < 0 || index >= FRAME_LIMIT ||
           !Number.isInteger(bits) || bits < 0 || bits > INPUT_MAX) throw new Error('Invalid remote input.');
-      if (this.remote[index] >= 0) {
-        if (this.remote[index] !== bits) throw new Error('A confirmed input was rewritten.');
-        continue;
-      }
+      const known = incoming.get(index) ?? this.remote[index];
+      if (known >= 0 && known !== bits) throw new Error('A confirmed input was rewritten.');
+      if (this.remote[index] < 0) incoming.set(index, bits);
+    }
+
+    let wrong = this.state.frame;
+    for (const [index, bits] of incoming) {
       this.remote[index] = bits;
       if (index < wrong && this.used[index] !== bits) wrong = index;
     }

@@ -29,6 +29,18 @@ test('late input rewinds a bounded snapshot and replay equals on-time simulation
   assert.equal(session.advance(0), true);
 });
 
+test('a rejected batch cannot partially record a remote input or bypass replay on retry', () => {
+  const session = new RollbackSession(0);
+  session.advance(recordedInput(0, 0));
+  const received = recordedInput(0, 1);
+  assert.throws(() => session.receive([[0, received], [0, received ^ MODE.PULSE]]), /rewritten/);
+  assert.equal(session.remote[0], -1);
+  assert.equal(session.confirmed, 0);
+  session.receive([[0, received]]);
+  assert.equal(session.stats.rollbacks, 1);
+  assert.deepEqual(session.state, oracle(1));
+});
+
 test('controlled delay, jitter and bounded loss converge to fresh simulation for both peers', () => {
   const target = 750;
   const profiles = ['clear', 'chop', 'squall'];
