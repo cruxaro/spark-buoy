@@ -10,10 +10,9 @@ Spark Buoy is a two-player tug duel. Latch the charged buoy, pass it ahead or st
 
 Use Node.js 24 or newer. The game has no runtime npm dependencies.
 
-Sign in to GitHub CLI with an account that has access to the private repository.
 
 ```sh
-gh repo clone cruxaro/spark-buoy
+git clone https://github.com/cruxaro/spark-buoy.git
 cd spark-buoy
 npm start
 ```
